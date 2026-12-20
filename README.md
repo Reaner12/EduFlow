@@ -54,5 +54,3 @@ JIRSEA_v23_n01_Article06.pdf https://share.google/h55IsGxBOf6uYeScD
 <br>
 
 Dengan ini semoga hidup Kemahasiswaan akan menjadi sedikit lebih ringan...
-
-# Aplikasi untuk (ganti) 
