@@ -2,7 +2,7 @@
 
 /* yap yap yap pokoknya gak ngefek bootstrap */
 #deadline, .dg-dialog { --ink:#000; --bg:#fff; color:var(--ink); font-family:'Pixelify Sans',monospace; }
-#deadline { min-height:100vh; display:flex; flex-direction:column; padding:80px 16px 0; }
+#deadline { min-height:80vh; display:flex; flex-direction:column; padding:80px 16px 0; }
 @media (max-width:575px) { #deadline { padding-top:130px; } }
 #deadline button, .dg-dialog button, .dg-dialog input, .dg-dialog select { font:inherit; color:var(--ink); background:var(--bg); }
 #deadline button, .dg-dialog button { border:3px solid var(--ink); }
@@ -43,3 +43,31 @@
 .dg-dialog li button { padding:4px 12px; }
 .dg-actions { display:flex; justify-content:flex-end; gap:10px; }
 .dg-actions button { padding:6px 16px; }
+
+#theme-switch:checked {
+  background-color: #111;
+  border-color: #111;
+}
+
+#theme-switch:focus {
+  border-color: #666;
+  box-shadow: 0 0 0 0.25rem rgba(128, 128, 128, 0.25);
+}
+
+[data-bs-theme="dark"] #theme-switch:checked {
+  background-color: #fff;
+  border-color: #fff;
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23000'/%3e%3c/svg%3e");
+}
+
+/* Navbar */
+
+#EduFlow-logo {
+  height: 75px;
+  width: auto;
+  object-fit: contain;
+}
+
+[data-bs-theme="dark"] #EduFlow-logo {
+  filter: invert(1);
+}
