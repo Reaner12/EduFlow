@@ -1,0 +1,36 @@
+/* ===== About page: pixel resource repository (loaded after style.css) ===== */
+#repo { --ink:#000; --bg:var(--bs-body-bg,#fff); color:var(--ink); font-family:'Pixelify Sans',monospace; padding:48px 0 64px; }
+[data-bs-theme="dark"] #repo { --ink:#f2f2f2; }
+
+#repo .repo-head { text-align:center; margin-bottom:28px; }
+#repo h1 { font-size:clamp(30px,6vw,44px); font-weight:700; margin:0 0 8px; }
+#repo .repo-head p { max-width:560px; margin:0 auto; font-size:18px; }
+
+#repo-filters { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-bottom:32px; }
+#repo-filters button { font:inherit; font-size:18px; color:var(--ink); background:var(--bg); border:3px solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink); padding:4px 18px; cursor:pointer; }
+#repo-filters button:hover:not(:active) { transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink); }
+#repo-filters button:active { transform:translate(4px,4px); box-shadow:none; }
+#repo-filters button.on { background:var(--ink); color:var(--bg); }
+
+#repo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:28px; }
+
+.repo-card { display:flex; flex-direction:column; align-items:center; text-align:center; padding:28px 20px 22px;
+  background:var(--bg); border:4px solid var(--ink); box-shadow:6px 6px 0 var(--ink);
+  animation:repo-pop .3s steps(4) both; animation-delay:calc(var(--i) * 60ms); }
+.repo-card:hover { translate:-2px -2px; box-shadow:9px 9px 0 var(--ink); }
+.repo-icon { width:112px; height:112px; margin-bottom:16px; }
+.repo-icon svg { display:block; width:100%; height:100%; }
+.repo-card:hover .repo-icon { animation:repo-bob .6s steps(2) infinite; }
+.repo-tag { font-size:14px; border:2px solid var(--ink); padding:0 10px; margin-bottom:10px; }
+.repo-card h3 { font-size:24px; font-weight:700; margin:0 0 8px; }
+.repo-card p { flex:1; font-size:16px; line-height:1.4; margin:0 0 18px; }
+.repo-open { color:var(--bg); background:var(--ink); padding:4px 18px; font-size:18px; text-decoration:none; }
+.repo-open:hover { color:var(--bg); background:var(--ink); text-decoration:underline; }
+
+@keyframes repo-pop { from { opacity:0; scale:.6; } to { opacity:1; scale:1; } }
+@keyframes repo-bob { 50% { translate:0 -6px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .repo-card, .repo-card:hover .repo-icon { animation:none !important; }
+}

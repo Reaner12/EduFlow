@@ -22,10 +22,12 @@
 #deadline .ph { display:grid; place-items:center; width:100%; height:100%; border:2px dashed; font-weight:400; }
 
 #dg-calendar { width:100%; max-width:640px; padding:0 16px; }
-#deadline header { display:flex; justify-content:space-between; align-items:center; font-size:26px; margin-bottom:14px; }
+#deadline header { display:flex; justify-content:space-between; align-items:center; font-size:18px; margin-bottom:10px; }
+#deadline header button { padding:2px 10px; }
 #dg-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; text-align:center; }
+#deadline .zz { position:absolute; top:50%; left:50%; width:55%; height:55%; transform:translate(-50%,-50%); opacity:.5; pointer-events:none; }
 #deadline .day { position:relative; aspect-ratio:1; min-width:0; border:3px solid var(--ink); box-shadow:4px 4px 0 var(--ink); text-align:left; padding:2px; }
-#deadline .num { padding:0 4px; }
+#deadline .num { position:relative; padding:0 4px; }
 #deadline .today .num { background:var(--ink); color:var(--bg); }
 #deadline .ics { position:absolute; right:2px; bottom:2px; display:flex; gap:2px; }
 #deadline .ics div { width:clamp(14px,3.5vw,24px); aspect-ratio:1; font-size:11px; text-align:center; }
@@ -63,14 +65,65 @@
 /* Navbar */
 
 #EduFlow-logo {
-  height: 48px;
-  width: auto;
+  width: 75px;   /* fixed box: light and dark logo can never change the size */
+  height: 75px;
   object-fit: contain;
 }
 
-@media (min-width: 768px) {
-  #EduFlow-logo {
-    height: 48px;}
-}
-
 /* the dark logo is swapped in script.js (LOGO) */
+
+/* ===== Animations (steps() keeps the movement pixel-choppy on purpose) ===== */
+@keyframes dg-drop  { from { opacity:0; translate:0 -30px; } to { opacity:1; translate:0 0; } }
+@keyframes dg-grow  { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+@keyframes dg-fade  { from { opacity:0; } to { opacity:1; } }
+@keyframes dg-draw  { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes dg-pop   { from { opacity:0; scale:.5; } to { opacity:1; scale:1; } }
+@keyframes dg-bob   { 50% { translate:0 -4px; } }
+@keyframes dg-hop   { 30% { translate:0 -26px; } 50% { translate:0 -26px; } 70% { translate:0 0; } 85% { translate:0 -6px; } }
+@keyframes dg-float { 50% { translate:0 -5px; } }
+@keyframes dg-blink { 50% { box-shadow:6px 6px 0 var(--ink); } }
+@keyframes dg-spin  { to { rotate:360deg; } }
+@keyframes dg-dialog { from { opacity:0; translate:0 18px; } to { opacity:1; translate:0 0; } }
+
+/* timeline */
+#dg-timeline .player { animation:dg-bob 1s steps(2) infinite; }
+#dg-timeline .player.hop { animation:dg-hop .7s steps(7); }
+#dg-timeline.intro svg path { stroke-dasharray:1; animation:dg-draw .8s steps(20) both; }
+#dg-timeline.intro .icon { animation:dg-drop .4s steps(6) both; animation-delay:var(--d); }
+#dg-timeline.intro .player { animation:dg-drop .4s steps(6) var(--d) both, dg-bob 1s steps(2) .8s infinite; }
+#dg-timeline.intro .player.hop { animation:dg-hop .7s steps(7); }
+#dg-timeline.intro i { transform-origin:bottom; animation:dg-grow .3s steps(5) both; animation-delay:var(--d); }
+#dg-timeline.intro span { animation:dg-fade .4s steps(4) both; animation-delay:var(--d); }
+
+/* calendar */
+#dg-grid.intro .day { animation:dg-pop .3s steps(4) both; animation-delay:calc(var(--i) * 25ms); }
+#deadline .today { animation:dg-blink 1.2s steps(2) infinite; }
+#deadline .zz { animation:dg-float 1.6s steps(4) infinite; }
+
+/* buttons */
+.dg-buttons .px { animation:dg-pop .3s steps(4) both; }
+.dg-buttons .px:nth-child(2) { animation-delay:80ms; }
+.dg-buttons .px:nth-child(3) { animation-delay:160ms; }
+.dg-buttons .px:nth-child(4) { animation-delay:240ms; }
+#deadline .px { cursor:pointer; }
+#deadline .px:hover:not(:active) { transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--ink); }
+#dg-gear svg { display:block; }
+#dg-gear:hover svg { animation:dg-spin .8s steps(8) infinite; }
+
+/* dialogs */
+.dg-dialog[open] { animation:dg-dialog .25s steps(5); }
+.dg-dialog::backdrop { animation:dg-fade .25s steps(5); }
+
+/* gear: 4x4 player picker */
+#dg-cfgDlg { width:min(380px,92vw); }
+#dg-chars { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0; }
+.dg-dialog .slot { aspect-ratio:1; min-width:0; padding:4px; display:grid; place-items:center; font-size:24px; cursor:pointer;
+  animation:dg-pop .25s steps(4) both; animation-delay:calc(var(--i) * 30ms); }
+.dg-dialog .slot img { width:100%; height:100%; object-fit:contain; image-rendering:pixelated; }
+.dg-dialog .slot:hover:not(:disabled) { translate:0 -3px; }
+.dg-dialog .slot.picked { box-shadow:4px 4px 0 var(--ink); border-width:5px; }
+.dg-dialog .slot.locked { opacity:.35; cursor:not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  #deadline *, .dg-dialog, .dg-dialog *, .dg-dialog::backdrop { animation:none !important; }
+}
