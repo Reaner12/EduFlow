@@ -1,12 +1,27 @@
 (() => {
-const SPRITES = {
-  player: 'SPRITES/IDLE-AGUMON.gif', 
-  work: 'SPRITES/WORK.png',
-  event: 'SPRITES/confetti.jpg',
-  addBtn: '',
-  removeBtn: '',
-  calBtn: ''
+const SPRITES = {   // light = light mode link, dark = dark mode link (empty dark = uses the light one)
+  work:      { light: 'SPRITES/WORK.png',        dark: 'SPRITES-DARK/WORK-transparent.gif' },
+  event:     { light: 'SPRITES/confetti.jpg',    dark: 'SPRITES-DARK/confetti-transparent.gif' },
+  addBtn:    { light: '', dark: '' },
+  removeBtn: { light: '', dark: '' },
+  calBtn:    { light: '', dark: '' }
 };
+
+// ===== CHARACTERS: add a sprite or a whole new character by adding an entry =====
+// Clicking the player plays one random entry from `reactions` for `ms` milliseconds, then goes back to idle.
+const CHARACTERS = {
+  agumon: {
+    idle: { light: 'SPRITES/IDLE-AGUMON.gif', dark: 'SPRITES-DARK/IDLE-AGUMON-transparent.gif' },
+    reactions: [
+      { id: 'happy', light: 'SPRITES/HAPPY-AGUMON.gif', dark: 'SPRITES-DARK/HAPPY-AGUMON-transparent.gif', ms: 1500 },
+      { id: 'angry', light: 'SPRITES/ANGRY-AGUMON.gif', dark: 'SPRITES-DARK/ANGRY-AGUMON-transparent.gif', ms: 1500 }
+    ]
+  }
+};
+const settings = { character: 'agumon' };   // an options menu only has to change this, then call setCharacter()
+const character = () => CHARACTERS[settings.character];
+const setCharacter = id => { if (CHARACTERS[id]) { settings.character = id; render(); } };
+let playing = null;   // the reaction that is playing right now (or null)
 
 const STORE = 'deadlineTasks';
 let tasks = [];   // { name, date: 'YYYY-MM-DD', type: 'work' | 'event' }
@@ -16,13 +31,19 @@ try { start = localStorage.getItem('deadlineStart'); } catch {}
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(tasks)); } catch {} };
 
 const $ = id => document.getElementById('dg-' + id);
+if (!$('timeline')) return;   // this page has no deadline graph, so do nothing
 const today = new Date().setHours(0, 0, 0, 0);
 const parse = s => new Date(s + 'T00:00');
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parse(s));
 const key = d => d.toLocaleDateString('en-CA');
 const days = s => Math.round((parse(s) - today) / 864e5);
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const spr = (k, text) => SPRITES[k] ? `<img src="${SPRITES[k]}" alt="${k}">` : `<b class="ph">${text}</b>`;
+const theme = () => $('timeline').closest('[data-bs-theme]')?.dataset.bsTheme === 'dark' ? 'dark' : 'light';
+const sprite = k => k === 'player' ? (playing || character().idle) : SPRITES[k];
+const spr = (k, text) => {
+  const s = sprite(k), src = s[theme()] || s.light;
+  return src ? `<img src="${src}" alt="${k}">` : `<b class="ph">${text}</b>`;
+};
 const LETTER = { work: 'W', event: 'E' };
 let month = new Date(); month.setDate(1);
 
@@ -44,7 +65,7 @@ function drawTimeline() {
 
   const marker = (x, h, row, icon, label, title, cls = '') => {
     const base = Y - h, stem = 22 + row * 56;
-    return `<div class="icon" style="left:${x}px;top:${base - stem - 48}px" title="${title}">${icon}</div>
+    return `<div class="icon${cls === 'you' ? ' player' : ''}" style="left:${x}px;top:${base - stem - 48}px" title="${title}">${icon}</div>
       <i style="left:${x - 1.5}px;top:${base - stem}px;height:${stem}px"></i>
       <span class="${cls}" style="left:${x}px;top:${Y + 12 + row * 30}px">${label}</span>`;
   };
@@ -86,10 +107,13 @@ function drawCalendar() {
   $('grid').innerHTML = html;
 }
 
-const render = () => { drawTimeline(); drawCalendar(); };
+function drawButtons() {
+  $('add').innerHTML = spr('addBtn', '+');
+  $('remove').innerHTML = spr('removeBtn', '-');
+  $('toggle').innerHTML = spr('calBtn', '▦');
+}
+const render = () => { drawTimeline(); drawCalendar(); drawButtons(); };
 
-$('add').innerHTML = spr('addBtn', '+');
-$('toggle').innerHTML = spr('calBtn', '▦');
 $('add').onclick = () => {
   $('name').value = '';
   $('date').value = key(new Date());
@@ -119,7 +143,6 @@ function drawList() {
      <button data-i="${tasks.indexOf(t)}" aria-label="Remove ${esc(t.name)}">X</button></li>`
   ).join('') || '<li>Nothing to remove yet.</li>';
 }
-$('remove').innerHTML = spr('removeBtn', '-');
 $('remove').onclick = () => { drawList(); $('delDlg').showModal(); };
 $('close').onclick = () => $('delDlg').close();
 $('list').onclick = e => {
@@ -128,6 +151,20 @@ $('list').onclick = e => {
   tasks.splice(+i, 1);
   save(); drawList(); render();
 };
+function react() {
+  const list = character().reactions;
+  if (playing || !list.length) return;
+  const r = list[Math.floor(Math.random() * list.length)];
+  const src = r[theme()] || r.light;
+  const probe = new Image();   // only switch once the file really loads (no broken image)
+  probe.onload = () => { playing = r; render(); setTimeout(() => { playing = null; render(); }, r.ms); };
+  probe.onerror = () => console.warn('Sprite not found:', src);
+  probe.src = src;
+}
+$('timeline').onclick = e => { if (e.target.closest('.player')) react(); };
 addEventListener('resize', drawTimeline);
+// redraw whenever the theme switch changes data-bs-theme
+new MutationObserver(render).observe(document.documentElement,
+  { attributes: true, attributeFilter: ['data-bs-theme'], subtree: true });
 render();
 })();
