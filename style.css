@@ -68,4 +68,9 @@
   object-fit: contain;
 }
 
+@media (min-width: 768px) {
+  #EduFlow-logo {
+    height: 48px;}
+}
+
 /* the dark logo is swapped in script.js (LOGO) */
